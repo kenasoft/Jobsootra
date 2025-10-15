@@ -1,0 +1,8 @@
+{
+  "/_app": "pages/_app.js",
+  "/_error": "pages/_error.js",
+  "/_document": "pages/_document.js",
+  "/candidate/dashboard-unified": "pages/candidate/dashboard-unified.js",
+  "/advisor/dashboard-unified": "pages/advisor/dashboard-unified.js",
+  "/company/dashboard-unified": "pages/company/dashboard-unified.js"
+}

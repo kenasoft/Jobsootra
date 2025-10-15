@@ -1,0 +1,534 @@
+// Prisma Schema for Joblomo Platform
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User Roles Enum
+enum UserRole {
+  SUPER_ADMIN      // Joblomo owner
+  CAREER_ADVISOR   // Joblomo agents
+  COMPANY_ADMIN    // Company owner
+  HR               // Company HR
+  CANDIDATE        // Job seeker
+}
+
+enum JobStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWED
+  SHORTLISTED
+  INTERVIEW_SCHEDULED
+  REJECTED
+  ACCEPTED
+}
+
+enum SubscriptionPlan {
+  FREE
+  BASIC
+  PROFESSIONAL
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  TRIAL
+}
+
+enum CompanyApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum NotificationType {
+  APPLICATION_STATUS
+  NEW_APPLICATION
+  JOB_ALERT
+  INTERVIEW_INVITE
+  MESSAGE
+  PROFILE_VIEW
+  SUBSCRIPTION_LIMIT
+}
+
+// Main User Model
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  password      String
+  role          UserRole  @default(CANDIDATE)
+  name          String
+  phone         String?
+  avatar        String?
+  isActive      Boolean   @default(true)
+  emailVerified Boolean   @default(false)
+  
+  // Relations
+  candidate     Candidate?
+  hr            HR?
+  company       Company?
+  careerAdvisor CareerAdvisor?
+  notifications Notification[]
+  usageRecords  UsageRecord[]
+  sentMessages  Message[]     @relation("SentMessages")
+  receivedMessages Message[]  @relation("ReceivedMessages")
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+// Career Advisor (Joblomo Agents)
+model CareerAdvisor {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialization String?  // e.g., "Tech Hiring", "Sales Recruitment"
+  bio           String?
+  
+  // Performance metrics
+  jobsPosted    Int       @default(0)
+  candidatesHelped Int    @default(0)
+  successfulPlacements Int @default(0)
+  
+  // Relations
+  assignedCompanies Company[]
+  postedJobs    Job[]
+  activities    AdvisorActivity[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+// Company Model
+model Company {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name          String
+  description   String?
+  logo          String?
+  website       String?
+  industry      String?
+  size          String?   // "1-10", "11-50", "51-200", etc.
+  location      String?
+  email         String?   // Company contact email
+  phone         String?   // Company contact phone
+  
+  // Approval Status
+  approvalStatus CompanyApprovalStatus @default(PENDING)
+  rejectionReason String?
+  
+  // Assigned Career Advisor
+  advisorId     String?
+  advisor       CareerAdvisor? @relation(fields: [advisorId], references: [id])
+  
+  // Subscription
+  subscriptionId String?
+  subscription   CompanySubscription? @relation(fields: [subscriptionId], references: [id])
+  
+  // Relations
+  hrs           HR[]
+  jobs          Job[]
+  usageRecords  UsageRecord[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([name])
+}
+
+// HR Model
+model HR {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  department    String?
+  position      String?
+  
+  // Relations
+  postedJobs    Job[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+// Candidate Model
+model Candidate {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  resume        String?   // URL to resume file
+  skills        String[]
+  experience    Int?      // Total years of experience
+  currentRole   String?
+  currentCompany String?
+  education     String?   // Kept for backward compatibility
+  location      String?
+  expectedSalary String?
+  noticePeriod  String?
+  
+  // Job Preferences - New fields for advanced filtering
+  currentLocation    String?
+  preferredLocation  String?
+  currentCTC         Float?    // Current CTC in LPA
+  expectedCTC        Float?    // Expected CTC in LPA
+  employmentStatus   String?   // employed, unemployed, serving_notice
+  workMode           String?   // remote, hybrid, onsite
+  willingToRelocate  String?   // yes, no
+  lastActiveAt       DateTime? // Last time candidate was active on portal
+  
+  // Relations
+  experiences   Experience[]
+  educations    Education[]
+  certifications Certification[]
+  
+  // Job Alert Preferences
+  jobAlertEnabled Boolean   @default(true)
+  alertFrequency  String    @default("DAILY") // DAILY, WEEKLY, INSTANT
+  preferredLocations String[] @default([])
+  preferredJobTypes  String[] @default([])
+  
+  // Relations
+  applications  Application[]
+  savedJobs     SavedJob[]
+  jobAlerts     JobAlert[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([skills])
+  @@index([location])
+  @@index([currentLocation])
+  @@index([expectedCTC])
+  @@index([employmentStatus])
+  @@index([lastActiveAt])
+}
+
+// Job Model
+model Job {
+  id            String    @id @default(cuid())
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  // Track who posted (HR or Career Advisor)
+  postedByHrId  String?
+  postedByHr    HR?       @relation(fields: [postedByHrId], references: [id])
+  
+  postedByAdvisorId String?
+  postedByAdvisor   CareerAdvisor? @relation(fields: [postedByAdvisorId], references: [id])
+  
+  title         String
+  description   String    @db.Text
+  location      String
+  salary        String
+  experience    String
+  type          String    @default("Full Time") // Full Time, Part Time, Contract, Remote
+  skills        String[]
+  benefits      String[]  @default([])
+  positions     Int       @default(1)
+  deadline      DateTime?
+  
+  status        JobStatus @default(ACTIVE)
+  views         Int       @default(0)
+  
+  // Relations
+  applications  Application[]
+  savedBy       SavedJob[]
+  messages      Message[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  expiresAt     DateTime?
+  
+  @@index([companyId])
+  @@index([status])
+  @@index([location])
+  @@index([skills])
+}
+
+// Application Model
+model Application {
+  id            String    @id @default(cuid())
+  
+  jobId         String
+  job           Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  
+  status        ApplicationStatus @default(PENDING)
+  coverLetter   String?   @db.Text
+  resumeUrl     String?
+  
+  notes         String?   @db.Text // HR notes
+  rejectionReason String? @db.Text
+  feedback      String?   @db.Text
+  
+  // Interview Details
+  interviewDate DateTime?
+  interviewLink String?
+  interviewType String?   // "Video", "Phone", "In-person"
+  
+  // Relations
+  messages      Message[]
+  
+  appliedAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@unique([jobId, candidateId]) // Prevent duplicate applications
+  @@index([candidateId])
+  @@index([jobId])
+  @@index([status])
+}
+
+// Saved Jobs (Candidate bookmarks)
+model SavedJob {
+  id            String    @id @default(cuid())
+  
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  
+  jobId         String
+  job           Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  
+  savedAt       DateTime  @default(now())
+  
+  @@unique([candidateId, jobId])
+  @@index([candidateId])
+}
+
+// Activity log for Career Advisors
+model AdvisorActivity {
+  id            String    @id @default(cuid())
+  
+  advisorId     String
+  advisor       CareerAdvisor @relation(fields: [advisorId], references: [id], onDelete: Cascade)
+  
+  action        String    // "Posted job", "Helped candidate", "Assigned to company"
+  details       String?   @db.Text
+  
+  companyId     String?
+  candidateId   String?
+  jobId         String?
+  
+  createdAt     DateTime  @default(now())
+  
+  @@index([advisorId])
+  @@index([createdAt])
+}
+
+// Company Subscription Plans
+model CompanySubscription {
+  id            String    @id @default(cuid())
+  
+  plan          SubscriptionPlan @default(FREE)
+  status        SubscriptionStatus @default(TRIAL)
+  
+  // Limits
+  candidateSearchLimit    Int @default(10)    // Monthly search limit
+  resumeDownloadLimit     Int @default(5)     // Monthly download limit
+  jobPostingLimit         Int @default(1)     // Active job posting limit
+  
+  // Pricing
+  monthlyPrice  Float     @default(0)
+  
+  // Billing period
+  startDate     DateTime  @default(now())
+  endDate       DateTime?
+  
+  // Relations
+  companies     Company[]
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([plan])
+  @@index([status])
+}
+
+// Usage tracking for companies
+model UsageRecord {
+  id            String    @id @default(cuid())
+  
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  
+  userId        String?   // Track which user (HR or COMPANY_ADMIN) performed the action
+  user          User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  action        String    // "CANDIDATE_SEARCH", "RESUME_DOWNLOAD", "JOB_POST"
+  candidateId   String?   // For resume downloads
+  
+  month         Int       // 1-12
+  year          Int       // e.g., 2025
+  
+  createdAt     DateTime  @default(now())
+  
+  @@index([companyId, month, year])
+  @@index([action])
+  @@index([userId])
+}
+
+// Job Alerts for Candidates
+model JobAlert {
+  id            String    @id @default(cuid())
+  
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  
+  keywords      String[]  // Job title keywords
+  locations     String[]
+  jobTypes      String[]  // Full Time, Remote, etc.
+  minSalary     String?
+  skills        String[]
+  
+  isActive      Boolean   @default(true)
+  lastSent      DateTime?
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([candidateId])
+  @@index([isActive])
+}
+
+// Notifications
+model Notification {
+  id            String    @id @default(cuid())
+  
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type          NotificationType
+  title         String
+  message       String    @db.Text
+  link          String?   // Link to relevant page
+  
+  isRead        Boolean   @default(false)
+  isEmailSent   Boolean   @default(false)
+  
+  // Related entities
+  jobId         String?
+  applicationId String?
+  companyId     String?
+  
+  createdAt     DateTime  @default(now())
+  
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+// Experience Model - Multiple work experiences for candidates
+model Experience {
+  id            String    @id @default(cuid())
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  
+  title         String    // Job title
+  company       String    // Company name
+  location      String?
+  startDate     DateTime
+  endDate       DateTime?  // null if currently working
+  isCurrent     Boolean   @default(false)
+  description   String?   // Job responsibilities and achievements
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([candidateId])
+}
+
+// Education Model - Multiple education entries for candidates
+model Education {
+  id            String    @id @default(cuid())
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  
+  degree        String    // e.g., "Bachelor of Technology", "Master of Science"
+  field         String    // e.g., "Computer Science", "Mechanical Engineering"
+  institution   String    // School/College/University name
+  location      String?
+  startYear     Int
+  endYear       Int?      // null if currently studying
+  isCurrent     Boolean   @default(false)
+  grade         String?   // e.g., "8.5 CGPA", "First Class"
+  description   String?   // Additional details
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([candidateId])
+}
+
+// Certification Model - Professional certifications for candidates
+model Certification {
+  id            String    @id @default(cuid())
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  
+  name          String    // e.g., "AWS Certified Solutions Architect"
+  issuingOrg    String    // e.g., "Amazon Web Services"
+  issueDate     DateTime
+  expiryDate    DateTime? // null if doesn't expire
+  credentialId  String?   // Certificate ID/Number
+  credentialUrl String?   // Link to verify certificate
+  description   String?   // Additional details
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([candidateId])
+}
+
+// Message Model - For communication between HRs and Candidates
+model Message {
+  id            String    @id @default(cuid())
+  
+  // Sender and Receiver
+  senderId      String
+  sender        User      @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  
+  receiverId    String
+  receiver      User      @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  
+  // Message content
+  subject       String?
+  content       String
+  
+  // Status
+  isRead        Boolean   @default(false)
+  readAt        DateTime?
+  
+  // Optional: Link to job or application
+  jobId         String?
+  job           Job?      @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([createdAt])
+}
