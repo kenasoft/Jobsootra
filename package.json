@@ -1,0 +1,22 @@
+{
+  "name": "jobsootra",
+  "version": "1.0.0",
+  "description": "Modern job portal platform",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "cd server && nodemon index.js",
+    "client": "cd client && npm run dev",
+    "build": "cd client && npm run build",
+    "install-all": "npm install && cd client && npm install && cd ../server && npm install",
+    "start": "cd server && node index.js",
+    "seed": "cd server && npm run seed",
+    "check-db": "cd server && npm run check-db"
+  },
+  "keywords": ["jobs", "portal", "careers"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
