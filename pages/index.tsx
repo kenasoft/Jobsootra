@@ -43,7 +43,7 @@ export default function Home() {
         <div className="container mx-auto px-4 py-5 flex justify-between items-center">
           <div className="flex items-center space-x-2">
             <FiHeart className="text-3xl text-teal-400" />
-            <h1 className="text-3xl font-bold text-white">Joblomo</h1>
+            <h1 className="text-3xl font-bold text-white">JobSootra</h1>
           </div>
           <nav className="hidden md:flex space-x-8">
             <Link href="/jobs" className="text-gray-300 hover:text-teal-400 font-medium transition-colors">Browse Jobs</Link>
@@ -81,7 +81,7 @@ export default function Home() {
                   Find Jobs You Love More
                 </h2>
                 <p className="text-lg text-gray-300 mb-8 max-w-2xl leading-relaxed">
-                  At Joblomo, we believe everyone deserves a career they're passionate about. 
+                  At JobSootra, we believe everyone deserves a career they're passionate about. 
                   Discover opportunities that align with your dreams and aspirations.
                 </p>
                 
@@ -273,10 +273,10 @@ export default function Home() {
             <div>
               <div className="flex items-center space-x-2 mb-4">
                 <FiHeart className="text-3xl text-teal-300" />
-                <h3 className="text-2xl font-bold">Joblomo</h3>
+                <h3 className="text-2xl font-bold">JobSootra</h3>
               </div>
               <p className="text-gray-400 leading-relaxed">
-                Jobs You Love More - Empowering you to find careers that ignite your passion and fuel your growth.
+                Your Career Journey Partner - Empowering you to find careers that ignite your passion and fuel your growth.
               </p>
             </div>
             <div>
@@ -333,7 +333,7 @@ export default function Home() {
             </div>
           </div>
           <div className="border-t border-white/10 mt-12 pt-8 text-center">
-            <p className="text-gray-500">© {new Date().getFullYear()} Joblomo - Jobs You Love More. All rights reserved.</p>
+            <p className="text-gray-500">© {new Date().getFullYear()} JobSootra - Your Career Journey Partner. All rights reserved.</p>
           </div>
         </div>
       </footer>

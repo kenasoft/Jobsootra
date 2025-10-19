@@ -78,7 +78,7 @@ export default function Login() {
         <div className="text-center mb-8">
           <div className="flex items-center justify-center space-x-2 mb-2">
             <FiHeart className="text-4xl text-teal-500" />
-            <h1 className="text-4xl font-bold text-slate-900">Joblomo</h1>
+            <h1 className="text-4xl font-bold text-slate-900">JobSootra</h1>
           </div>
           <p className="text-gray-600">Job Seeker Login</p>
         </div>

@@ -8,8 +8,8 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <>
       <Head>
-        <title>Joblomo - Jobs You Love More</title>
-        <meta name="description" content="Find jobs you love more with Joblomo. Discover careers that ignite your passion." />
+        <title>JobSootra - Your Career Journey Partner</title>
+        <meta name="description" content="Find your perfect career with JobSootra. Your trusted guide to discovering opportunities that ignite your passion." />
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <AuthProvider>

@@ -294,7 +294,7 @@ export default function JobDetailsPage() {
           <Link href="/">
             <div className="flex items-center space-x-2 cursor-pointer">
               <FiHeart className="text-3xl text-teal-400" />
-              <h1 className="text-3xl font-bold text-white">Joblomo</h1>
+              <h1 className="text-3xl font-bold text-white">JobSootra</h1>
             </div>
           </Link>
           <div className="flex items-center gap-4">

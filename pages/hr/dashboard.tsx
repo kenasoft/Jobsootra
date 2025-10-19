@@ -68,7 +68,7 @@ export default function HRDashboard() {
         <div className="container mx-auto px-4 py-4 flex justify-between items-center">
           <div className="flex items-center space-x-2">
             <FiHeart className="text-2xl text-teal-400" />
-            <h1 className="text-2xl font-bold text-white">Joblomo HR</h1>
+            <h1 className="text-2xl font-bold text-white">JobSootra HR</h1>
           </div>
           <div className="flex items-center space-x-4">
             <span className="text-gray-300">Welcome, {user.name}!</span>

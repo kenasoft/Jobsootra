@@ -1,11 +1,11 @@
-# Joblomo - Jobs You Love More
+# JobSootra - Your Career Journey Partner
 
 A modern job search platform designed to help job seekers find careers they're passionate about.
 
 ## Our Mission
-At Joblomo, we believe everyone deserves a career they love. We're dedicated to connecting job seekers with opportunities that align with their dreams, passions, and aspirations.
+At JobSootra, we believe everyone deserves a career they love. We're dedicated to connecting job seekers with opportunities that align with their dreams, passions, and aspirations.
 
-**Joblomo** = Jobs You Love More
+**JobSootra** = Your trusted guide (Sootra) to finding the perfect job
 
 ## Getting Started
 

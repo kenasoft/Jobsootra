@@ -15,7 +15,7 @@ let AppController = class AppController {
     getHealth() {
         return {
             status: 'ok',
-            message: 'Joblomo API is running',
+            message: 'JobSootra API is running',
             timestamp: new Date().toISOString(),
         };
     }

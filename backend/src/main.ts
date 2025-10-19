@@ -34,7 +34,7 @@ async function bootstrap() {
   const port = process.env.PORT || 4000;
   await app.listen(port);
   
-  console.log(`🚀 Joblomo API running on: http://localhost:${port}/api`);
+  console.log(`🚀 JobSootra API running on: http://localhost:${port}/api`);
 }
 
 bootstrap();
